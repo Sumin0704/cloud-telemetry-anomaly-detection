@@ -23,7 +23,13 @@ Cloud services produce constant telemetry (CPU, memory, network). Operators need
 ## Approach
 
 ### 1. Exploration
-_[2-3 sentences: what patterns you saw, such as daily cycles, spikes or slow growth. Add one chart.]_
+Three patterns stood out across the 5 CPU series (hourly averages, shaded areas are NAB's labelled anomaly windows):
+
+1. **Daily scheduled spikes are normal, not anomalies.** Server `24ae8d` jumps from about 0.12% to 0.23% CPU at the same time every day, most likely a scheduled job. A detector that only compares against the last 24 hours flags every one of these as an anomaly, so it needs to account for daily seasonality to avoid false alerts.
+2. **Some anomalies are level shifts, not spikes.** Server `5f5533` steps down from about 47% to 43% and later to 38% CPU, then stays at each new level. The labelled anomalies sit at these change points. A spike detector catches the moment of change but then treats the new level as normal, so level shifts need their own check.
+3. **A real incident shows up as a sudden drop.** Server `825cc2` runs at 90-95% CPU, then falls to about 25% for several hours on 16 April before recovering. Anomalies can mean usage going *down* (a crash or outage), not only up. Its constant near-90% load is also a capacity risk, even though there is no upward trend.
+
+The servers also run at very different scales (from under 1% to over 90% CPU), so each instance needs its own baseline and thresholds rather than one global rule.
 
 ![Telemetry with labelled anomalies](images/telemetry_overview.png)
 
